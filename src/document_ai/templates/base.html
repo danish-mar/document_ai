@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Document AI{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js"></script>
+  <style>
+    :root {
+      --wal-bg: {{ theme.bg if theme else '#291e25' }};
+      --wal-fg: {{ theme.fg if theme else '#ece4e0' }};
+      --wal-muted: {{ theme.muted if theme else '#a59f9c' }};
+      --wal-accent: {{ theme.accent if theme else '#B2B0D8' }};
+      --wal-accent2: {{ theme.accent2 if theme else '#D6B4CD' }};
+      --wal-gold: {{ theme.gold if theme else '#EBD5AD' }};
+      --wal-surface: color-mix(in srgb, var(--wal-bg) 82%, var(--wal-fg) 18%);
+      --wal-surface-2: color-mix(in srgb, var(--wal-bg) 74%, var(--wal-fg) 26%);
+      --wal-border: color-mix(in srgb, var(--wal-bg) 70%, var(--wal-fg) 30%);
+    }
+    body {
+      background-color: var(--wal-bg);
+      color: var(--wal-fg);
+    }
+    .wal-surface { background-color: var(--wal-surface); }
+    .wal-surface-2 { background-color: var(--wal-surface-2); }
+    .wal-border { border-color: var(--wal-border); }
+    .wal-muted { color: var(--wal-muted); }
+    .wal-accent { color: var(--wal-accent); }
+    .wal-accent-bg { background-color: var(--wal-accent); color: var(--wal-bg); }
+    .wal-pill {
+      background-color: color-mix(in srgb, var(--wal-accent) 20%, transparent);
+      color: var(--wal-accent);
+      border: 1px solid color-mix(in srgb, var(--wal-accent) 45%, transparent);
+    }
+    .wal-pill:hover {
+      background-color: var(--wal-accent);
+      color: var(--wal-bg);
+    }
+    .md-body > *:first-child { margin-top: 0; }
+    .md-body > *:last-child { margin-bottom: 0; }
+    .md-body h1, .md-body h2, .md-body h3 { font-weight: 600; margin: 0.75rem 0 0.35rem; color: var(--wal-gold); }
+    .md-body h1 { font-size: 1.05rem; }
+    .md-body h2 { font-size: 0.98rem; }
+    .md-body h3 { font-size: 0.92rem; }
+    .md-body p { margin: 0.45rem 0; }
+    .md-body ul { list-style: disc; padding-left: 1.25rem; margin: 0.45rem 0; }
+    .md-body ol { list-style: decimal; padding-left: 1.25rem; margin: 0.45rem 0; }
+    .md-body li { margin: 0.15rem 0; }
+    .md-body blockquote {
+      border-left: 3px solid var(--wal-accent);
+      padding-left: 0.75rem;
+      margin: 0.5rem 0;
+      color: var(--wal-muted);
+    }
+    .md-body pre {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--wal-border);
+      border-radius: 0.5rem;
+      padding: 0.65rem 0.85rem;
+      overflow-x: auto;
+      margin: 0.5rem 0;
+      font-size: 0.8rem;
+    }
+    .md-body code {
+      background: rgba(0, 0, 0, 0.3);
+      color: var(--wal-accent);
+      padding: 0.1rem 0.35rem;
+      border-radius: 0.3rem;
+      font-size: 0.82em;
+    }
+    .md-body pre code { background: transparent; padding: 0; color: var(--wal-fg); }
+    .md-body table { width: 100%; border-collapse: collapse; margin: 0.5rem 0; font-size: 0.82rem; }
+    .md-body th, .md-body td { border: 1px solid var(--wal-border); padding: 0.35rem 0.55rem; text-align: left; }
+    .md-body th { background: rgba(0, 0, 0, 0.25); font-weight: 600; }
+    .md-body a { color: var(--wal-accent); text-decoration: underline; }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--wal-border); border-radius: 9999px; }
+  </style>
+</head>
+<body class="antialiased">
+  {% block content %}{% endblock %}
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

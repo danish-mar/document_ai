@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="flex h-screen w-screen overflow-hidden">
+  <!-- Compact Left Sidebar -->
+  <aside class="wal-surface wal-border flex w-64 shrink-0 flex-col border-r">
+    <!-- Brand -->
+    <div class="wal-border flex items-center justify-between border-b px-4 py-3.5">
+      <div class="flex items-center gap-2.5">
+        <div class="wal-accent-bg flex h-7 w-7 items-center justify-center rounded-lg text-xs font-bold">
+          DA
+        </div>
+        <span class="text-sm font-semibold tracking-tight">Document AI</span>
+      </div>
+      <span id="key-status-dot" title="API Key Status" class="h-2 w-2 rounded-full bg-amber-400"></span>
+    </div>
+
+    <!-- Modes -->
+    <div class="space-y-1 p-2.5">
+      <button
+        id="btn-mode-general"
+        type="button"
+        class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium transition hover:bg-white/5"
+      >
+        <span>💬</span>
+        <span>General AI Chat</span>
+      </button>
+      <button
+        id="btn-mode-all-docs"
+        type="button"
+        class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium transition hover:bg-white/5"
+      >
+        <span>📚</span>
+        <span>All Documents (Cited)</span>
+      </button>
+    </div>
+
+    <!-- Compact Upload -->
+    <div class="px-2.5 pb-2">
+      <label
+        id="dropzone"
+        for="file-input"
+        class="wal-border flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed px-3 py-2 text-xs transition hover:bg-white/5"
+      >
+        <span>+</span>
+        <span>Upload PDF / DOCX / MD / TXT</span>
+        <input id="file-input" type="file" class="hidden" accept=".pdf,.docx,.txt,.md,.markdown,.csv" />
+      </label>
+      <div id="upload-status" class="wal-muted mt-1.5 hidden px-1 text-[11px]"></div>
+    </div>
+
+    <!-- Document List -->
+    <div class="flex min-h-0 flex-1 flex-col px-2.5 pb-2">
+      <div class="wal-muted flex items-center justify-between px-2 py-1 text-[10px] font-semibold uppercase tracking-wider">
+        <span>Documents</span>
+        <span id="doc-count-badge">0</span>
+      </div>
+      <div id="document-list" class="flex-1 space-y-1 overflow-y-auto">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- Settings -->
+    <div class="wal-border border-t p-2.5">
+      <button
+        id="btn-open-settings"
+        type="button"
+        class="wal-border flex w-full items-center justify-between rounded-lg border px-3 py-2 text-left text-xs transition hover:bg-white/5"
+      >
+        <div class="min-w-0">
+          <div class="font-medium">Settings</div>
+          <div id="sidebar-model-label" class="wal-accent truncate text-[11px]">Loading...</div>
+        </div>
+        <span class="wal-muted">⚙</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Chat -->
+  <main class="flex min-w-0 flex-1 flex-col">
+    <!-- Minimal Header -->
+    <header class="wal-border flex items-center justify-between border-b px-6 py-3">
+      <div class="flex min-w-0 items-center gap-2.5">
+        <h2 id="active-scope-title" class="truncate text-sm font-semibold">General AI Chat</h2>
+        <span id="active-mode-badge" class="wal-pill rounded-full px-2 py-0.5 text-[10px] font-medium">
+          LLM Mode
+        </span>
+        <span id="active-scope-subtitle" class="wal-muted hidden truncate text-xs sm:inline"></span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button
+          id="btn-header-model"
+          type="button"
+          class="wal-border wal-surface rounded-lg border px-2.5 py-1 text-xs transition hover:bg-white/5"
+        >
+          <span id="header-model-name" class="wal-accent font-medium">—</span>
+        </button>
+        <button
+          id="btn-toggle-inspector"
+          type="button"
+          class="wal-border wal-surface hidden rounded-lg border px-2.5 py-1 text-xs transition hover:bg-white/5"
+        >
+          Sources (<span id="citation-count-badge">0</span>)
+        </button>
+        <button
+          id="btn-clear-chat"
+          type="button"
+          class="wal-muted rounded-lg px-2 py-1 text-xs transition hover:bg-white/5 hover:text-rose-300"
+        >
+          Clear
+        </button>
+      </div>
+    </header>
+
+    <!-- Messages -->
+    <div id="chat-messages" class="flex-1 space-y-4 overflow-y-auto px-6 py-6">
+      <!-- Populated by JS -->
+    </div>
+
+    <!-- Input -->
+    <div class="wal-border border-t px-6 py-4">
+      <form id="chat-form" class="mx-auto flex max-w-3xl items-end gap-2.5">
+        <textarea
+          id="chat-input"
+          rows="1"
+          placeholder="Ask anything..."
+          class="wal-surface wal-border max-h-36 flex-1 resize-none rounded-xl border px-4 py-2.5 text-sm placeholder:opacity-50 focus:outline-none focus:ring-1 focus:ring-[var(--wal-accent)]"
+        ></textarea>
+        <button
+          id="btn-send"
+          type="submit"
+          class="wal-accent-bg h-10 shrink-0 rounded-xl px-5 text-xs font-semibold transition hover:opacity-90 disabled:opacity-50"
+        >
+          Send
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <!-- Slide-over Citation Inspector (opens on [n] click or Sources button) -->
+  <aside
+    id="citation-inspector"
+    class="wal-surface wal-border fixed inset-y-0 right-0 z-40 hidden w-80 flex-col border-l shadow-2xl"
+  >
+    <div class="wal-border flex items-center justify-between border-b px-4 py-3.5">
+      <div>
+        <h3 class="text-sm font-semibold">Sources &amp; Citations</h3>
+        <p class="wal-muted text-[11px]">Verified excerpts from your documents</p>
+      </div>
+      <button id="btn-close-inspector" type="button" class="wal-muted rounded p-1 hover:bg-white/10">✕</button>
+    </div>
+    <div id="citation-list" class="flex-1 space-y-3 overflow-y-auto p-3"></div>
+  </aside>
+</div>
+
+<!-- Settings Modal -->
+<div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+  <div class="wal-surface wal-border flex max-h-[88vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border shadow-2xl">
+    <div class="wal-border flex items-center justify-between border-b px-5 py-3.5">
+      <h3 class="text-sm font-semibold">Settings &amp; Model Selector</h3>
+      <button id="btn-close-settings" type="button" class="wal-muted rounded p-1 hover:bg-white/10">✕</button>
+    </div>
+
+    <div class="flex-1 space-y-4 overflow-y-auto p-5">
+      <!-- API Key -->
+      <div class="wal-border rounded-xl border bg-black/20 p-3.5">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-medium">xKiro API Key</span>
+          <span id="api-key-badge" class="wal-muted text-[11px]">Not configured</span>
+        </div>
+        <div class="mt-2 flex gap-2">
+          <input
+            id="input-api-key"
+            type="password"
+            placeholder="Paste XKIRO_API_KEY (leave blank to keep current)"
+            class="wal-surface wal-border flex-1 rounded-lg border px-3 py-1.5 text-xs focus:outline-none"
+          />
+          <button
+            id="btn-check-usage"
+            type="button"
+            class="wal-border rounded-lg border px-3 py-1.5 text-xs hover:bg-white/5"
+          >
+            Usage
+          </button>
+        </div>
+        <pre id="usage-output" class="wal-muted mt-2 hidden overflow-x-auto rounded-lg bg-black/30 p-2 text-[11px]"></pre>
+      </div>
+
+      <!-- Model Selector -->
+      <div class="wal-border rounded-xl border bg-black/20 p-3.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium">Model (<code class="wal-accent">GET /v1/models</code>)</span>
+          <button id="btn-refresh-models" type="button" class="wal-muted text-[11px] hover:underline">↻ Refresh</button>
+        </div>
+        <div class="mt-2 flex gap-2">
+          <input
+            id="model-search"
+            type="text"
+            placeholder="Search models..."
+            class="wal-surface wal-border flex-1 rounded-lg border px-3 py-1.5 text-xs focus:outline-none"
+          />
+          <select id="model-tier-filter" class="wal-surface wal-border rounded-lg border px-2.5 py-1.5 text-xs">
+            <option value="all">All Tiers</option>
+            <option value="free">Free</option>
+            <option value="paid">Paid</option>
+            <option value="premium">Premium</option>
+          </select>
+        </div>
+        <div id="model-list" class="mt-2.5 max-h-52 space-y-1.5 overflow-y-auto pr-1"></div>
+      </div>
+
+      <!-- Parameters -->
+      <div class="grid grid-cols-2 gap-3">
+        <div class="wal-border rounded-xl border bg-black/20 p-3">
+          <div class="flex justify-between text-xs">
+            <span>Top-K Chunks</span>
+            <span id="label-top-k" class="wal-accent font-semibold">8</span>
+          </div>
+          <input id="input-top-k" type="range" min="1" max="20" step="1" value="8" class="mt-2 w-full accent-[var(--wal-accent)]" />
+        </div>
+        <div class="wal-border rounded-xl border bg-black/20 p-3">
+          <div class="flex justify-between text-xs">
+            <span>Temperature</span>
+            <span id="label-temperature" class="wal-accent font-semibold">0.2</span>
+          </div>
+          <input id="input-temperature" type="range" min="0" max="1.5" step="0.1" value="0.2" class="mt-2 w-full accent-[var(--wal-accent)]" />
+        </div>
+      </div>
+    </div>
+
+    <div class="wal-border flex items-center justify-between border-t px-5 py-3">
+      <span id="settings-save-status" class="text-xs text-emerald-300"></span>
+      <div class="flex gap-2">
+        <button id="btn-cancel-settings" type="button" class="wal-border rounded-lg border px-3.5 py-1.5 text-xs hover:bg-white/5">
+          Close
+        </button>
+        <button id="btn-save-settings" type="button" class="wal-accent-bg rounded-lg px-4 py-1.5 text-xs font-semibold">
+          Save
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

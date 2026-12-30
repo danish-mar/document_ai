@@ -1,0 +1,19 @@
+services:
+  document-ai:
+    build: .
+    ports:
+      - "5000:5000"
+    env_file:
+      - .env
+    environment:
+      - FLASK_ENV=production
+      - DATABASE_PATH=/app/instance/document_ai.db
+      - UPLOAD_FOLDER=/app/uploads
+    volumes:
+      - doc_ai_instance:/app/instance
+      - doc_ai_uploads:/app/uploads
+    restart: unless-stopped
+
+volumes:
+  doc_ai_instance:
+  doc_ai_uploads:
